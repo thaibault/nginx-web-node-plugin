@@ -39,6 +39,11 @@ beforeEach(() => {
     } as unknown as Configuration
 })
 
+/**
+ * Creates a plugin state object for the "load" hook with given services.
+ * @param services - Services to put into the state.
+ * @returns Generated state.
+ */
 const getState = (services: Services) => ({
     configuration,
     data: undefined,
@@ -49,6 +54,10 @@ const getState = (services: Services) => ({
     services
 })
 
+/**
+ * Starts a dummy http server on a random local port.
+ * @returns A promise resolving to the listening server.
+ */
 const startServer = (): Promise<Server> =>
     new Promise<Server>((resolve: (server: Server) => void): void => {
         const server = createServer((_request, response): void => {
@@ -58,8 +67,18 @@ const startServer = (): Promise<Server> =>
             resolve(server)
         })
     })
+/**
+ * Determines the local url of given listening server.
+ * @param server - Server to determine url for.
+ * @returns Server url.
+ */
 const getURL = (server: Server): string =>
     `http://127.0.0.1:${String((server.address() as AddressInfo).port)}`
+/**
+ * Stops given server. The returned promise resolves when the server has been
+ * closed.
+ * @param server - Server to stop.
+ */
 const stopServer = (server: Server): Promise<void> =>
     new Promise<void>((resolve: () => void): void => {
         server.close((): void => {
