@@ -275,9 +275,10 @@ describe('checkReachability', (): void => {
         try {
             await expect(checkReachability(configuration.applicationServer))
                 .resolves.toHaveProperty('status', 200)
+            // NOTE: A still responding server is waited for until timeout.
             await expect(checkReachability(
                 configuration.applicationServer, true, {timeoutInSeconds: .2}
-            )).resolves.toBeInstanceOf(Error)
+            )).rejects.toThrow('Timeout of 0.2 seconds reached.')
         } finally {
             await stopServer(server)
         }
