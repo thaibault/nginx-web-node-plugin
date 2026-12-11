@@ -49,6 +49,9 @@
     "update:documentation": "web-documentation",
     "watch": "weboptimizer build --watch"
   },
+  "dependencies": {
+    "undici": "^8.14.1"
+  },
   "devDependencies": {
     "@babel/core": "^8.1.5",
     "@babel/eslint-parser": "^8.1.5",
@@ -70,7 +73,7 @@
     "node-fetch": "^3.3.2",
     "typescript-eslint": "^8.75.0",
     "web-documentation": "^2.0.0",
-    "web-node": "^1.0.645",
+    "web-node": "^1.0.647",
     "weboptimizer": "^4.0.134"
   },
   "peerDependencies": {

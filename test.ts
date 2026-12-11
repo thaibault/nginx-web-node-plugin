@@ -20,10 +20,13 @@ import type {
 } from './type'
 
 import {ChildProcess} from 'child_process'
-import {chmodSync, mkdtempSync, rmSync, writeFileSync} from 'fs'
+import {
+    chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync
+} from 'fs'
 import {createServer, Server} from 'http'
+import {createServer as createSecureServer} from 'https'
 import {tmpdir} from 'os'
-import {join} from 'path'
+import {join, resolve} from 'path'
 import {pluginAPI} from 'web-node'
 
 import {afterAll, beforeAll, beforeEach, describe, expect, test} from
@@ -293,6 +296,37 @@ describe('checkReachability', (): void => {
         await expect(checkReachability(configuration.applicationServer, true))
             .resolves.toHaveProperty('message', 'fetch failed')
     })
+    test(
+        'reachable ssl server with self-signed certificate',
+        async (): Promise<void> => {
+            // NOTE: Self-signed certificate for "localhost" with its key.
+            const server = createSecureServer(
+                {
+                    cert: readFileSync(resolve('fixtures/certificate.pem')),
+                    key: readFileSync(resolve('fixtures/key.pem'))
+                },
+                (_request, response): void => {
+                    response.end()
+                }
+            )
+            await new Promise<void>((resolve: () => void): void => {
+                server.listen(0, '127.0.0.1', resolve)
+            })
+            configuration.applicationServer.proxy.url =
+                'https://127.0.0.1:' +
+                String((server.address() as AddressInfo).port)
+
+            try {
+                await expect(checkReachability(
+                    configuration.applicationServer,
+                    false,
+                    {timeoutInSeconds: 2}
+                )).resolves.toHaveProperty('status', 200)
+            } finally {
+                await stopServer(server)
+            }
+        }
+    )
     test('unreachable ssl server', async (): Promise<void> => {
         configuration.applicationServer.proxy.url =
             `https://127.0.0.1:${String(await getFreePort())}`

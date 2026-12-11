@@ -42,6 +42,7 @@ import {
     represent
 } from 'clientnode'
 import {Agent as HTTPSAgent} from 'https'
+import {Agent as UndiciAgent} from 'undici'
 // endregion
 export const log = new Logger({name: 'web-node.nginx'})
 // region plugins/classes
@@ -195,14 +196,24 @@ export const checkReachability = (
     if (serverConfiguration.proxy.url) {
         const isSSL = serverConfiguration.proxy.url.startsWith('https://')
 
+        /*
+            NOTE: Self-signed certificates should be accepted. Node's native
+            "fetch" only respects a "dispatcher" while "node-fetch" uses an
+            "agent".
+        */
         const options: RecursivePartial<CheckReachabilityOptions> = {
             options: {
                 redirect: 'manual',
                 ...(isSSL ?
-                    {agent: new HTTPSAgent({rejectUnauthorized: false})} :
+                    {
+                        agent: new HTTPSAgent({rejectUnauthorized: false}),
+                        dispatcher: new UndiciAgent(
+                            {connect: {rejectUnauthorized: false}}
+                        )
+                    } :
                     {}
                 )
-            },
+            } as RequestInit,
             pollIntervalInSeconds: .1,
             statusCodes: [
                 100, 101, 102,
